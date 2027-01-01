@@ -1,0 +1,4 @@
+# Everything here runs in Colab; these only appear if something is run locally.
+.venv/
+__pycache__/
+*.log
