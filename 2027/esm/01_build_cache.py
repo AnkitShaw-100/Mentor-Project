@@ -86,31 +86,61 @@ print("exists       :", os.path.exists(CACHE_PATH))
 # %% [markdown]
 # ## Step 4 — Load the dataset
 #
-# Pick where the dataset comes from in the dropdown, then run the cell.
+# **Nothing to do here — just run the cell.** The dataset lives in the same public GitHub
+# repository as this notebook, so Colab downloads it straight from there (59 MB, about half a
+# minute). No upload, no file picker, no path to type.
 #
-# - **Google Drive** — searches your whole Drive for `merged_interactions.tsv`. Put the file
-#   anywhere in Drive; no path to type. Recommended, because you only upload it once.
-# - **Upload from my computer** — a *Choose Files* button appears (62 MB, give it a minute).
-#   The upload is lost when the session ends.
+# The dropdown has two fallbacks if you ever need them:
+#
+# | Choice | When |
+# |---|---|
+# | **GitHub (automatic)** | the default — nothing to do |
+# | **Google Drive** | you keep your own copy in Drive; it is searched for by name |
+# | **Upload from my computer** | offline, or you are using a modified dataset |
 #
 # A protein that appears in many pairs is stored once here, which is why 50,000 pairs come
 # down to about 18,000 proteins — and why Step 6 is 5.5× shorter than it could have been.
 
 # %%
-# @title Where is merged_interactions.tsv?
-DATA_SOURCE = "Google Drive"  # @param ["Google Drive", "Upload from my computer"]
+# @title Where should merged_interactions.tsv come from?
+DATA_SOURCE = "GitHub (automatic)"  # @param ["GitHub (automatic)", "Google Drive", "Upload from my computer"]
+
+import urllib.request
 
 FILENAME = "merged_interactions.tsv"
+GITHUB_URL = ("https://raw.githubusercontent.com/AnkitShaw-100/Mentor-Project/"
+              f"main/{FILENAME}")
 
-if DATA_SOURCE == "Google Drive":
+if DATA_SOURCE == "GitHub (automatic)":
+    DATA_PATH = f"/content/{FILENAME}"
+    if os.path.exists(DATA_PATH):
+        print("already downloaded this session, reusing it")
+    else:
+        print(f"downloading from GitHub ...\n  {GITHUB_URL}")
+        t0 = time.time()
+        with urllib.request.urlopen(GITHUB_URL, timeout=120) as r, open(DATA_PATH, "wb") as f:
+            expected = int(r.headers.get("Content-Length", 0))
+            got = 0
+            while chunk := r.read(1 << 20):
+                f.write(chunk)
+                got += len(chunk)
+                pct = f"{got / expected:5.1%}" if expected else ""
+                print(f"\r  {got / 1e6:5.0f} MB {pct}", end="", flush=True)
+        print(f"\n  done in {time.time() - t0:.0f}s")
+        assert not expected or got == expected, (
+            f"got {got:,} bytes but the server promised {expected:,} — "
+            "the download was cut short, run this cell again")
+
+elif DATA_SOURCE == "Google Drive":
     import glob
 
     hits = sorted(glob.glob(f"/content/drive/MyDrive/**/{FILENAME}", recursive=True), key=len)
     assert hits, (f"{FILENAME} not found anywhere in your Drive.\n"
-                  "Upload it to Drive, or switch the dropdown to 'Upload from my computer'.")
+                  "Switch the dropdown to 'GitHub (automatic)'.")
     DATA_PATH = hits[0]
     if len(hits) > 1:
         print(f"found {len(hits)} copies, using the one closest to the Drive root")
+
 else:
     DATA_PATH = f"/content/{FILENAME}"
     if not os.path.exists(DATA_PATH):
@@ -123,7 +153,7 @@ else:
         if name != FILENAME:
             os.rename(name, FILENAME)
 
-print(f"dataset: {DATA_PATH} ({os.path.getsize(DATA_PATH) / 1e6:.0f} MB)\n")
+print(f"\ndataset: {DATA_PATH} ({os.path.getsize(DATA_PATH) / 1e6:.0f} MB)\n")
 
 df = pd.read_csv(DATA_PATH, sep="\t")
 print("pairs  :", f"{len(df):,}")

@@ -68,6 +68,12 @@ print(f"\nloaded {len(ids):,} proteins, {cached['mean'].shape[1]} numbers each "
 # %% [markdown]
 # ## Step 2 — Load the dataset and line the pairs up
 #
+# **Just run the cell** — the dataset is downloaded from the same public GitHub repository as
+# this notebook. The dropdown has Drive and upload fallbacks if you ever need them.
+#
+# Only the pair list and labels are read here; the sequences are not needed, because the
+# vectors that stand for them are already in the cache.
+#
 # For every pair we need the two proteins' vectors side by side: `e1` for the first protein,
 # `e2` for the second. Three versions are built, so they can be compared:
 #
@@ -76,17 +82,42 @@ print(f"\nloaded {len(ids):,} proteins, {cached['mean'].shape[1]} numbers each "
 # - **mean+max** — both joined, 2560 numbers
 
 # %%
-# @title Where is merged_interactions.tsv?
-DATA_SOURCE = "Google Drive"  # @param ["Google Drive", "Upload from my computer"]
+# @title Where should merged_interactions.tsv come from?
+DATA_SOURCE = "GitHub (automatic)"  # @param ["GitHub (automatic)", "Google Drive", "Upload from my computer"]
+
+import urllib.request
 
 FILENAME = "merged_interactions.tsv"
+GITHUB_URL = ("https://raw.githubusercontent.com/AnkitShaw-100/Mentor-Project/"
+              f"main/{FILENAME}")
 
-if DATA_SOURCE == "Google Drive":
+if DATA_SOURCE == "GitHub (automatic)":
+    DATA_PATH = f"/content/{FILENAME}"
+    if os.path.exists(DATA_PATH):
+        print("already downloaded this session, reusing it")
+    else:
+        print(f"downloading from GitHub ...\n  {GITHUB_URL}")
+        with urllib.request.urlopen(GITHUB_URL, timeout=120) as r, open(DATA_PATH, "wb") as f:
+            expected = int(r.headers.get("Content-Length", 0))
+            got = 0
+            while chunk := r.read(1 << 20):
+                f.write(chunk)
+                got += len(chunk)
+                print(f"\r  {got / 1e6:5.0f} MB "
+                      f"{f'{got / expected:5.1%}' if expected else ''}", end="", flush=True)
+        print()
+        assert not expected or got == expected, (
+            f"got {got:,} bytes but the server promised {expected:,} — "
+            "the download was cut short, run this cell again")
+
+elif DATA_SOURCE == "Google Drive":
     import glob
 
     hits = sorted(glob.glob(f"/content/drive/MyDrive/**/{FILENAME}", recursive=True), key=len)
-    assert hits, f"{FILENAME} not found in your Drive."
+    assert hits, (f"{FILENAME} not found in your Drive.\n"
+                  "Switch the dropdown to 'GitHub (automatic)'.")
     DATA_PATH = hits[0]
+
 else:
     DATA_PATH = f"/content/{FILENAME}"
     if not os.path.exists(DATA_PATH):
@@ -96,6 +127,8 @@ else:
         name = next(iter(up))
         if name != FILENAME:
             os.rename(name, FILENAME)
+
+print(f"dataset: {DATA_PATH} ({os.path.getsize(DATA_PATH) / 1e6:.0f} MB)\n")
 
 df = pd.read_csv(DATA_PATH, sep="\t", usecols=["Protein1", "Protein2", "Label"])
 y = df.Label.to_numpy().astype(int)

@@ -34,10 +34,15 @@ read in a diff or a code review. Run the `.ipynb` versions.
 
 ## How to run
 
-1. Put `merged_interactions.tsv` anywhere in your Google Drive.
-2. Open `01_build_cache.ipynb` in Colab, set *Runtime → Change runtime type →
+1. Open `01_build_cache.ipynb` in Colab, set *Runtime → Change runtime type →
    **T4 GPU** → Save*, wait for it to reconnect, then **Run all**.
-3. Open `02_use_cache.ipynb` and **Run all**. No GPU needed.
+2. Open `02_use_cache.ipynb` and **Run all**. No GPU needed.
+
+Nothing to upload: both notebooks download `merged_interactions.tsv` straight
+from this repository, because it is public. The `Where should
+merged_interactions.tsv come from?` dropdown in each notebook defaults to
+**GitHub (automatic)**; switch it to **Google Drive** or **Upload from my
+computer** only if you want to score a different file.
 
 Step 6 of notebook 1 saves to Drive as it goes, so a disconnect costs seconds —
 re-run the cells and it continues from where it stopped.
