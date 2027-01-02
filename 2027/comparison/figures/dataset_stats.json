@@ -1,0 +1,35 @@
+{
+  "pairs": 50000,
+  "positives": 25000,
+  "negatives": 25000,
+  "unique_proteins": 18179,
+  "length_median": 430,
+  "length_mean": 578.7,
+  "length_max": 34350,
+  "length_p95": 1493,
+  "over_512": 7257,
+  "over_1022": 2164,
+  "over_1500": 891,
+  "splits": {
+    "C1 (both seen)": {
+      "pairs": 28879,
+      "pos_rate": 0.515
+    },
+    "C2 (one unseen)": {
+      "pairs": 18245,
+      "pos_rate": 0.482
+    },
+    "C3 (both unseen)": {
+      "pairs": 2876,
+      "pos_rate": 0.466
+    }
+  },
+  "degree_max": 109,
+  "degree_median": 4,
+  "proteins_only_in_negative_pairs": 7142,
+  "proteins_only_in_positive_pairs": 1032,
+  "tuna_per_residue_640d_float32_GB": 23.1,
+  "tuna_per_residue_640d_float16_GB": 11.6,
+  "tuna_after_1500_filter_float16_GB": 10.7,
+  "tuna_proteins_kept_after_1500_filter": 17288
+}
